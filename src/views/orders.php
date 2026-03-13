@@ -1,7 +1,8 @@
 <?php 
 
 require __DIR__ . '/header.php'; 
-require __DIR__ . '/db.php';
+require __DIR__ . '/views/db.php';
+
 
 if(!isset($_SESSION['name'])) {
   header('Location: /login');
@@ -35,7 +36,7 @@ $orders = $statement->fetchAll(PDO::FETCH_ASSOC);
                             <?php foreach($orders as $order): ?>
                                 <tr>
                                 <td><?= htmlspecialchars($order['timestamp']) ?></td>
-                                <td>₦<?php
+                                <td>DH<?php
                                     $details = unserialize($order['details']);
                                     $total = 0;
                                     foreach($details as $detail) {

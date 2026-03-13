@@ -1,7 +1,8 @@
 <?php 
 
 require __DIR__ . '/header.php';
-require __DIR__ . '/db.php';
+require __DIR__ . '/views/db.php';
+
 
 $statement = $pdo->prepare("SELECT * FROM policy");
 $statement->execute();

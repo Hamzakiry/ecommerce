@@ -2,7 +2,8 @@
 
 require __DIR__ . '/header.php';
 require __DIR__ . '/../csrf.php';
-require __DIR__ . '/db.php';
+require __DIR__ . '/views/db.php';
+
 
 $products;
 $searchEmpty = false;
@@ -121,7 +122,7 @@ if(isset($_POST['q']) && isset($_GET['c']) && CSRF::validateToken($_POST['token'
 									</div>
 									<div class="product-content">
 										<h4><a href="/item?id=<?= htmlspecialchars($product['id']) ?>"><?= htmlspecialchars($product['title']) ?></a></h4>
-										<p class="price">₦ <?= number_format($product['price'], 2) ?></p>
+										<p class="price">DH <?= number_format($product['price'], 2) ?></p>
 									</div>
 								</div>
 							</div>

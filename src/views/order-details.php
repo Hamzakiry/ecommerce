@@ -1,7 +1,8 @@
 <?php 
 
 require __DIR__ . '/header.php'; 
-require __DIR__ . '/db.php'; 
+require __DIR__ . '/views/db.php';
+
 
 if(!isset($_SESSION['name'])) {
     header('Location: /login');
@@ -40,7 +41,7 @@ if($statement->rowCount() > 0) {
 								<?php foreach($details as $detail): ?>
                                     <tr>
                                         <td><?= htmlspecialchars($detail['title']) ?></td>
-                                        <td>₦<?= number_format($detail['price'], 2) ?></td>
+                                        <td>DH<?= number_format($detail['price'], 2) ?></td>
                                         <td><?= htmlspecialchars($detail['quantity']) ?></td>
                                         <td><?= number_format($detail['price'] * $detail['quantity'], 2) ?></td>
                                     </tr>
@@ -49,7 +50,7 @@ if($statement->rowCount() > 0) {
 									<td><b>Total</b></td>
 									<td></td>
 									<td></td>
-									<td><b>₦<?php
+									<td><b>DH<?php
                                         $total = 0;
                                         foreach($details as $detail) {
                                             $total += $detail['price'] * $detail['quantity'];

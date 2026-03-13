@@ -2,7 +2,8 @@
 
 require __DIR__ . '/header.php';
 require __DIR__ . '/../csrf.php';
-require __DIR__ . '/db.php';
+require __DIR__ . '/views/db.php';
+
 
 if(!isset($_SESSION['name'])) {
   header('Location: /login');

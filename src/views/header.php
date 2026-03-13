@@ -9,15 +9,15 @@ session_start();
   <!-- Basic Page Needs
   ================================================== -->
   <meta charset="utf-8">
-  <title>Yem Yem Supermarket</title>
+  <title>Yeummy Supermarket</title>
 
   <!-- Mobile Specific Metas
   ================================================== -->
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="description" content="Yem-Yem Supermarket">
+  <meta name="description" content="Yummy Supermarket">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <meta name="author" content="Yem-Yem">
-  <meta name="generator" content="Yem-Yem Supermarket">
+  <meta name="author" content="Yummy">
+  <meta name="generator" content="Yummy Supermarket">
   
   <!-- Favicon -->
   <link rel="shortcut icon" type="image/x-icon" href="views/images/favicon.png" />
@@ -59,7 +59,7 @@ session_start();
                                     font-family="AustinBold, Austin" font-weight="bold">
                                     <g id="Group" transform="translate(-108.000000, -297.000000)" fill="#000000">
                                         <text id="AVIATO">
-                                            <tspan x="108.94" y="325">YEM-YEM</tspan>
+                                            <tspan x="108.94" y="325">Yummy</tspan>
                                         </text>
                                     </g>
                                 </g>
@@ -84,7 +84,7 @@ session_start();
 
                                     <div class="cart-summary">
                                         <span>Total</span>
-                                        <span class="total-price">₦ 0.00</span>
+                                        <span class="total-price">DH 0.00</span>
                                     </div>
                                     <ul class="text-center cart-buttons">
                                         <li><a href="/cart" class="btn btn-small">View Cart</a></li>
@@ -102,14 +102,14 @@ session_start();
                                                     <span><?= htmlspecialchars($item['quantity']) ?> x</span>
                                                     <span><?= number_format($item['price'], 2) ?></span>
                                                 </div>
-                                                <h5><strong>₦ <?= number_format($item['quantity'] * $item['price'], 2) ?></strong></h5>
+                                                <h5><strong>DH <?= number_format($item['quantity'] * $item['price'], 2) ?></strong></h5>
                                             </div>
                                             <a href="/cart-remove-item?id=<?= htmlspecialchars($item['id']) ?>"><i class="tf-ion-close"></i></a>
                                         </div>
                                     <?php endforeach; ?>
                                     <div class="cart-summary">
                                         <span>Total</span>
-                                        <span class="total-price">₦<?php 
+                                        <span class="total-price">DH<?php 
                                                 $total = 0;
                                                 foreach($_SESSION['cart'] as $item) {
                                                     $total += $item['price'] * $item['quantity'];

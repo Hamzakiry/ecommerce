@@ -1,7 +1,7 @@
 <?php 
 
 require __DIR__ . '/header.php'; 
-require __DIR__ . '/db.php'; 
+require __DIR__ . '/views/db.php';
 
 $statement = $pdo->prepare("SELECT * FROM faq");
 $statement->execute();
@@ -13,7 +13,7 @@ $statement->execute();
 		<div class="row">
 			<div class="col-md-4">
 				<h2>Frequently Asked Questions</h2>
-				<p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Sequi, repudiandae.</p>
+				
 				<p>admin@mail.com</p>
 			</div>
 			<div class="col-md-8">
