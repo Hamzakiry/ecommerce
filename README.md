@@ -36,7 +36,7 @@ password: 123456
 ## Screenshots
 ![Login](screenshots/login.png)
 ![Register](screenshots/register.png)
-![Home](screenshots/home.png)
+![Home](screenshots/Home.png)
 ![Shop](screenshots/shop.png)
 ![Product](screenshots/item.png)
 ![Cart](screenshots/cart.png)
