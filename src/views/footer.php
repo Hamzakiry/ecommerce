@@ -1,6 +1,6 @@
 <?php
 
-require __DIR__ . '/db.php';
+if (!isset($pdo)) require __DIR__ . '/db.php';
 
 $statement = $pdo->prepare("SELECT value FROM contact WHERE name=?");
 $statement->execute(array('facebook'));

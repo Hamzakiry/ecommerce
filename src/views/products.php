@@ -1,205 +1,37 @@
-<?php 
-
-require __DIR__ . '/header.php';
-require __DIR__ . '/../csrf.php';
-require __DIR__ . '/views/db.php';
-
-
-$products;
-$searchEmpty = false;
-$page = 1;
-$results_per_page = 10;
-$page_first_result;
-$number_of_pages;
-
-$statement = $pdo->prepare("SELECT * FROM categories ORDER BY title");
-$statement->execute();
-$categories = $statement->fetchAll(PDO::FETCH_ASSOC);
-
-if(!isset($_GET['p'])) {
-	$page = 1;
-} else {
-	$page = filter_input(INPUT_GET, 'p', FILTER_SANITIZE_NUMBER_INT);
-}
-
-if(isset($_POST['q']) && isset($_GET['c']) && CSRF::validateToken($_POST['token'])) {
-	$query = filter_input(INPUT_POST, 'q');
-	$category = filter_input(INPUT_GET, 'c');
-	$statement = $pdo->prepare("SELECT * FROM products WHERE category='$category' AND CONCAT(`title`, `price`, `description`, `category`) LIKE '%$query%'");
-	$statement->execute();
-	if($statement->rowCount() > 0){
-		$products = $statement->fetchAll(PDO::FETCH_ASSOC);
-	} else {
-		$searchEmpty = true;
-	}
-} elseif(isset($_POST['q']) && CSRF::validateToken($_POST['token'])) {
-	$query = filter_input(INPUT_POST, 'q');
-	$statement = $pdo->prepare("SELECT * FROM products WHERE CONCAT(`title`, `price`, `description`, `category`) LIKE '%$query%'");
-	$statement->execute();
-	if($statement->rowCount() > 0){
-		$products = $statement->fetchAll(PDO::FETCH_ASSOC);
-	} else {
-		$searchEmpty = true;
-	}
-} elseif(isset($_GET['c'])) {
-	$page_first_result = ($page - 1) * $results_per_page;
-	$statement = $pdo->prepare("SELECT count(*) FROM products WHERE category=?");
-	$statement->execute(array(filter_input(INPUT_GET, 'c')));
-	$number_of_result = $statement->fetchColumn();
-	$number_of_pages = ceil($number_of_result / $results_per_page);
-
-	$statement = $pdo->prepare("SELECT * FROM products WHERE category=? LIMIT $page_first_result, $results_per_page");
-	$statement->execute(array(filter_input(INPUT_GET, 'c')));
-	if($statement->rowCount() > 0) {
-		$products = $statement->fetchAll(PDO::FETCH_ASSOC);
-	}
-} else {
-	$page_first_result = ($page - 1) * $results_per_page;
-	$statement = $pdo->prepare("SELECT count(*) FROM products");
-	$statement->execute();
-	$number_of_result = $statement->fetchColumn();
-	$number_of_pages = ceil($number_of_result / $results_per_page);
-	$statement = $pdo->prepare("SELECT * FROM products LIMIT $page_first_result, $results_per_page");
-	$statement->execute();
-	if($statement->rowCount() > 0) {
-		$products = $statement->fetchAll(PDO::FETCH_ASSOC);
-	}
-}
-
-
-
-
+<?php
+global $pdo;
+require_once __DIR__.'/../catalog.php';
+if (!defined('SHOP_PREVIEW')) require __DIR__.'/header.php';
+extract(catalogPage($pdo, $_GET + $_POST));
+$categories=$pdo->query('SELECT DISTINCT category FROM products ORDER BY category')->fetchAll(PDO::FETCH_COLUMN);
 ?>
-<section class="products section">
-	<div class="container">
-		<div class="row">
-			<div class="col-md-3">
-				<div class="widget product-category">
-					<h4 class="widget-title">Categories</h4>
-					<div class="panel-group commonAccordion" id="accordion" role="tablist" aria-multiselectable="true">
-					  	<div class="panel panel-default">
-							<div id="collapseOne" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingOne">
-								<div class="panel-body">
-									<ul>
-										<li><a href="/products">All</a></li>
-										<?php foreach($categories as $category): ?>
-											<li><a href="/products?c=<?= htmlspecialchars($category['title']); ?>"><?= htmlspecialchars($category['title']); ?></a></li>
-										<?php endforeach; ?>
-									</ul>
-								</div>
-							</div>
-					  	</div>
-						<br>
-						<?php if(isset($_GET['c'])): ?>
-							<form action="/products?c=<?= filter_input(INPUT_GET, 'c') ?>" method="post">
-								<?php CSRF::csrfInputField() ?>
-							    <div class="form-group">
-								    <input name="q" type="search" class="form-control" placeholder="Search...">
-						<?php else: ?>
-							<form action="/products" method="post">
-								<?php CSRF::csrfInputField() ?>
-							    <div class="form-group">
-								    <input name="q" type="search" class="form-control" placeholder="Search...">
-						<?php endif ?>
-							    </div>
-							<div class="text-center">
-								<button name="search" type="submit" class="btn btn-main btn-small">Search</button>
-							</div>
-						</form>
-					</div>
-					
-				</div>
-			</div>
-			<div class="col-md-9">
-				<div class="row">
-					<?php if(!$searchEmpty): ?>
-						<?php foreach($products as $product): ?>
-							<div class="col-md-4">
-								<div class="product-item">
-									<div class="product-thumb">
-										<!--<span class="bage">Sale</span>-->
-										<img class="img-responsive" src="<?= htmlspecialchars(unserialize($product['images'])[0]) ?>" alt="product-img" />
-									</div>
-									<div class="product-content">
-										<h4><a href="/item?id=<?= htmlspecialchars($product['id']) ?>"><?= htmlspecialchars($product['title']) ?></a></h4>
-										<p class="price">DH <?= number_format($product['price'], 2) ?></p>
-									</div>
-								</div>
-							</div>
-						<?php endforeach; ?>
-					<?php else: ?>
-						<div class="col-md-6 col-md-offset-3">
-							<div class="block text-center">
-								<i class="tf-ion-ios-cart-outline"></i>
-								<h2 class="text-center">No items found.</h2>
-								<a href="/products" class="btn btn-main mt-20">Return to shop</a>
-							</div>
-						</div>
-					<?php endif ?>
-
-		
-
-				</div>				
-			</div>
-		
-		</div>
-		<?php if(!isset($_POST['q'])): ?>
-			<div class="row">
-				<div class="col-sm-12 text-center">
-					<?php
-						if(isset($_GET['c'])){
-							if($page == 1) {
-								for($i = $page; $i <= $number_of_pages; $i++) {
-									echo '<a href="/products?c=' . filter_input(INPUT_GET, 'c') . '&p=' . $i . '">' . $i . '</a>';
-									if($i == 3) {
-										break;
-									}
-								}
-							} elseif($page == $number_of_pages) {
-								if($page - 3 > 0) {
-									echo '<a href="/products?c=' . filter_input(INPUT_GET, 'c') . '&p=' . $page - 2 . '">' . $page - 2 . ' </a>';
-									echo '<a href="/products?c=' . filter_input(INPUT_GET, 'c') . '&p=' . $page - 1 . '">  ' . $page - 1 . ' </a>';
-									echo '<a href="/products?c=' . filter_input(INPUT_GET, 'c') . '&p=' . $page  . '">  ' . $page . '</a>';
-								} elseif($page - 2 > 0) {
-									echo '<a href="/products?c=' . filter_input(INPUT_GET, 'c') . '&p=' . $page - 1 . '">  ' . $page - 1 . ' </a>';
-									echo '<a href="/products?c=' . filter_input(INPUT_GET, 'c') . '&p=' . $page . '">  ' . $page . ' </a>';
-								} else {
-									echo '<a href="/products?c=' . filter_input(INPUT_GET, 'c') . '&p=' . $page . '">  ' . $page . ' </a>';
-								}
-							} else {
-								echo '<a href="/products?c=' . filter_input(INPUT_GET, 'c') . '&p=' . $page - 1 . '">  ' . $page - 1 . ' </a>';
-								echo '<a href="/products?c=' . filter_input(INPUT_GET, 'c') . '&p=' . $page . '">  ' . $page . ' </a>';
-								echo '<a href="/products?c=' . filter_input(INPUT_GET, 'c') . '&p=' . $page + 1 . '">  ' . $page + 1 . ' </a>';
-							}
-						} else {
-							if($page == 1) {
-								for($i = $page; $i <= $number_of_pages; $i++) {
-									echo '<a href="/products?p=' . $i . '">' . $i . '</a>';
-									if($i == 3) {
-										break;
-									}
-								}
-							} elseif($page == $number_of_pages) {
-								if($page - 3 > 0) {
-									echo '<a href="/products?p=' . $page - 2 . '">  ' . $page - 2 . ' </a>';
-									echo '<a href="/products?p=' . $page - 1 . '">  ' . $page - 1 . ' </a>';
-									echo '<a href="/products?p=' . $page  . '">  ' . $page . '</a>';
-								} elseif($page - 2 > 0) {
-									echo '<a href="/products?p=' . $page - 1 . '">  ' . $page - 1 . ' </a>';
-									echo '<a href="/products?p=' . $page . '">  ' . $page . ' </a>';
-								} else {
-									echo '<a href="/products?p=' . $page . '">  ' . $page . ' </a>';
-								}
-							} else {
-								echo '<a href="/products?p=' . $page - 1 . '">  ' . $page - 1 . ' </a>';
-								echo '<a href="/products?p=' . $page . '">' . $page . ' </a>';
-								echo '<a href="/products?p=' . $page + 1 . '">  ' . $page + 1 . ' </a>';
-							}   
-						}
-					?>
-				</div>
-			</div>
-		<?php endif ?>
-	</div>
-</section>
-<?php require __DIR__ . '/footer.php'; ?>
+<main class="collection">
+  <div class="collection-top"><h1>Shop the collection</h1><span><?= $total ?> <?= $total===1?'product':'products' ?></span></div>
+  <form action="/products" method="get">
+    <label>Search<input type="search" name="q" placeholder="Name or keyword" value="<?= catalogEscape($filters['q']) ?>"></label>
+    <label>Category<select name="c"><option value="">All categories</option>
+    <?php foreach($categories as $c): ?><option <?= $filters['c']===$c?'selected':'' ?>><?= catalogEscape($c) ?></option><?php endforeach ?>
+    </select></label>
+    <label>Budget (DH)<input name="max" type="number" min="0" step="0.01" placeholder="Max price" value="<?= catalogEscape($filters['max']) ?>"></label>
+    <label>Sort by<select name="sort">
+    <?php foreach(['new'=>'Newest','low'=>'Price: low to high','high'=>'Price: high to low'] as $key=>$label): ?>
+    <option value="<?= $key ?>" <?= $filters['sort']===$key?'selected':'' ?>><?= $label ?></option>
+    <?php endforeach ?></select></label>
+    <button>Apply filters</button><a href="/products">Reset</a>
+  </form>
+  <?php if(!$total): ?><h2>No matching products</h2><p>Try a higher budget or <a href="/products">clear all filters</a>.</p><?php endif ?>
+  <div class="collection-grid">
+  <?php foreach($products as $product): ?>
+    <a href="/item?id=<?= (int)$product['id'] ?>">
+      <img loading="lazy" src="<?= catalogEscape(catalogImages($product['images'])[0]) ?>" alt="">
+      <small><?= catalogEscape($product['category']) ?></small>
+      <div><?= catalogEscape($product['title']) ?><strong>DH <?= number_format($product['price'],2) ?></strong></div>
+    </a>
+  <?php endforeach ?>
+  </div>
+  <?php if($pages>1): ?><nav aria-label="Product pages">
+  <?php foreach(array_unique([1,...range(max(1,$page-2),min($pages,$page+2)),$pages]) as $i): ?>
+    <a <?= $i===$page?'aria-current="page"':'' ?> href="/products?<?= catalogEscape(http_build_query($filters+['p'=>$i])) ?>"><?= $i ?></a>
+  <?php endforeach ?></nav><?php endif ?>
+</main>
+<?php if (!defined('SHOP_PREVIEW')) require __DIR__.'/footer.php'; ?>

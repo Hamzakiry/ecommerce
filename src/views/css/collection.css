@@ -1,0 +1,18 @@
+.collection{max-width:1160px;margin:36px auto 72px;padding:0 20px;color:#172c29;font:16px/1.45 Arial,sans-serif}
+.collection-top,.collection-grid a div,.collection nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.collection h1{font:normal clamp(30px,4vw,48px) Georgia,serif;letter-spacing:-1px;margin:0}
+.collection form{margin:26px 0;display:grid;grid-template-columns:1.4fr 1fr .75fr 1fr auto auto;gap:14px;align-items:end;background:#f2f5f3;padding:20px;border-radius:12px}
+.collection label{font-size:13px;min-width:0;margin:0}
+.collection input,.collection select,.collection button{width:100%;height:44px;padding:0 12px;border:1px solid #cad6d2;border-radius:6px;background:white;font:15px Arial;margin-top:6px;color:inherit}
+.collection button,.collection nav [aria-current]{background:#16594c;color:white;border:0;padding:0 20px}
+.collection form a{line-height:44px;text-decoration:underline}
+.collection-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 22px}
+.collection a{color:inherit;overflow-wrap:anywhere}
+.collection-grid img{width:100%;aspect-ratio:1.32;object-fit:cover;border-radius:10px;background:#eee}
+.collection-grid small{display:block;color:#587069;margin:15px 0 4px;letter-spacing:1px;text-transform:uppercase;font-size:11px}
+.collection-grid a:hover{color:#167963;text-decoration:underline}
+.collection nav{margin-top:38px;justify-content:center}
+.collection nav a{line-height:44px;padding:0 14px;border-radius:6px}
+@media(max-width:940px){.collection form,.collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.collection form{padding:12px;gap:8px}.collection-grid{grid-template-columns:1fr}.collection select,.collection input{padding:0 4px;font-size:14px}}
+.collection form label{display:block;width:100%;max-width:100%}.collection form input,.collection form select{box-sizing:border-box;min-width:0;max-width:100%}

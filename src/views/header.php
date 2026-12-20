@@ -1,6 +1,6 @@
 <?php 
 ob_start();
-session_start(); 
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -35,6 +35,7 @@ session_start();
   <!-- Main Stylesheet -->
   <link rel="stylesheet" href="views/css/style.css">
 
+<link rel="stylesheet" href="/views/css/collection.css">
 </head>
 
 <body id="body">
